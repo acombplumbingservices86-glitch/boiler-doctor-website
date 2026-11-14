@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unsafe Situation Categoriser</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#1d4f91">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Unsafe Situations">
+<style>
+@font-face{font-family:'Barlow';font-weight:400;font-style:normal;font-display:swap;src:url('fonts/barlow-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-style:normal;font-display:swap;src:url('fonts/barlow-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-style:normal;font-display:swap;src:url('fonts/barlow-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-style:normal;font-display:swap;src:url('fonts/barlow-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-style:normal;font-display:swap;src:url('fonts/barlow-condensed-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-style:normal;font-display:swap;src:url('fonts/barlow-condensed-latin-700-normal.woff2') format('woff2')}
+:root{
+  --bg:#f3f5f8; --card:#ffffff; --ink:#18222f; --muted:#526072; --line:#c3ccd8;
+  --accent:#1d4f91; --accent-ink:#ffffff; --tint:#e6edf7;
+  --id:#b3261e; --id-tint:#fbe4e1; --ar:#9a5b00; --ar-tint:#fbeedc;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",Arial,Helvetica,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10161f; --card:#1a232f; --ink:#edf1f6; --muted:#a9b5c4; --line:#3b4859;
+    --accent:#8fb8ee; --accent-ink:#0d1622; --tint:#22314a;
+    --id:#ff8a80; --id-tint:#45201c; --ar:#ffc46b; --ar-tint:#453110;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10161f; --card:#1a232f; --ink:#edf1f6; --muted:#a9b5c4; --line:#3b4859;
+  --accent:#8fb8ee; --accent-ink:#0d1622; --tint:#22314a;
+  --id:#ff8a80; --id-tint:#45201c; --ar:#ffc46b; --ar-tint:#453110;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .t{display:flex;flex-direction:column;gap:2px}
+header img{width:92px;height:auto;flex:none;background:#fff;border-radius:8px;padding:4px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--display);font-size:32px;line-height:1.05;margin:0;text-wrap:balance}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
+.step{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+h2{font-family:var(--display);font-size:26px;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+.hint{color:var(--muted);font-size:15px}
+.opts{display:flex;flex-direction:column;gap:10px}
+button{font:inherit;cursor:pointer}
+.opt,.primary,.ghost{min-height:52px;border-radius:10px;padding:10px 14px;font-weight:600;text-align:left;width:100%}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--accent);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.opt .lbl{display:flex;flex-direction:column;gap:2px;flex:1}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.primary{background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);text-align:center}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.ghost{background:transparent;color:var(--accent);border:1px solid var(--line);text-align:center;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=search]{font:inherit;min-height:48px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.badge{font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:.03em;border-radius:7px;padding:3px 9px;flex:none}
+.badge.id{background:var(--id-tint);color:var(--id)}
+.badge.ar{background:var(--ar-tint);color:var(--ar)}
+.badge.mix{background:var(--tint);color:var(--accent)}
+.result{border-radius:12px;padding:18px 16px;display:flex;flex-direction:column;gap:10px;border:2px solid}
+.result.id{background:var(--id-tint);border-color:var(--id)}
+.result.ar{background:var(--ar-tint);border-color:var(--ar)}
+.result .tag{font-family:var(--display);font-size:40px;line-height:1;font-weight:700}
+.result.id .tag{color:var(--id)}
+.result.ar .tag{color:var(--ar)}
+.result .full{font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.sitetext{font-style:italic;color:var(--ink)}
+.notesbox{background:var(--tint);border-radius:10px;padding:12px 14px;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.notesbox b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.catgrid{display:flex;flex-direction:column;gap:8px}
+.catbtn{display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;text-align:left;width:100%;min-height:52px}
+.catbtn .n{font-family:var(--display);font-size:20px;font-weight:700;color:var(--accent);flex:none;width:28px;text-align:right}
+.catbtn:hover,.opt:hover{border-color:var(--accent)}
+footer{font-size:13px;color:var(--muted)}
+.actions{display:flex;flex-direction:column;gap:8px;font-size:15px}
+.actions .label{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="t"><div class="eyebrow">IGEM/G/11 Ed 2 (Jul 2025)</div>
+    <h1>Unsafe Situation Categoriser</h1></div>
+    <img src="icons/logo.png" alt="The Boiler Doctor" width="360" height="249">
+  </header>
+  <main id="stage" class="card" aria-live="polite"></main>
+  <button class="ghost" id="back" type="button">Back one step</button>
+  <footer>Built from IGEM/G/11 Edition 2 (Gas Industry Unsafe Situations Procedure), with amendments to July 2025. Table 1 is not exhaustive &mdash; the final classification decision always lies with the competent engineer on site, following their own site-specific risk assessment.</footer>
+</div>
+
+<script>
+// ---------- data: transcribed from IGEM/G/11 Edition 2 Table 1 ----------
+// cat: 'ID' | 'AR' | null (null = see subs). note/commonNote verbatim-ish from the "Notes" column.
+// subs: [{label, cat, note}] for situations that branch to different outcomes.
+// noLabel:true marks the (rare) AR situations where turning off will NOT remove the risk,
+// so a "DANGER DO NOT USE" label must NOT be attached (shown as a warning strip).
+var CATS = [
+{t:"Gas escapes and fumes", s:[
+  {n:"1.1", x:"Gas escape from a bulk storage vessel or cylinder installation.", cat:"ID", note:"Contact the Gas Emergency Contact Centre / LPG Supplier."},
+  {n:"1.2", x:"Gas installation fails a tightness test, or passes a tightness test but there is a smell of gas.", cat:"ID", note:"Natural Gas: call the Gas Emergency Contact Centre. LPG: call the Gas Supplier, or the Gas Emergency Contact Centre."},
+  {n:"1.3", x:"Fire and/or explosion caused by gas escapes.", cat:"ID", note:"Report to the Gas Emergency Contact Centre or LPG Supplier as appropriate."},
+  {n:"1.4", x:"Report of fumes or CO alarm activation caused by spillage, leakage or re-entry of products of combustion.", cat:"ID", subs:[
+    {label:"Flued appliance: evidence of spillage/leakage of products of combustion, with no evidence the issue has been corrected", cat:"ID"},
+    {label:"Flued appliance: alarm activated or ill-health symptoms, and the flue termination could allow products of combustion to re-enter the property", cat:"ID"},
+    {label:"Flued appliance: confirmed re-entry of products of combustion giving ambient CO of 10 ppm or greater", cat:"ID"},
+    {label:"Flueless appliance: evidence of poor combustion occurring", cat:"ID"}
+  ], note:"If anyone appears unwell with symptoms that might be caused by CO exposure, advise immediate medical attention and make the installation safe. Even with no ill health and CO below 10 ppm, further investigation is still required to confirm the appliance is safe. Also consider other sources of fumes (migration from other properties, damaged appliance seals, condensate drain leakage) and other CO sources (oil-fired/solid fuel appliances — contact OFTEC / The Solid Fuel Association; other sources e.g. landfill — contact the local authority Environmental Health department; suspected drainage source — contact the local water undertaking)."},
+  {n:"1.5", x:"No work being undertaken on an appliance, but there are visual signs of spillage or leakage of products of combustion from the appliance and/or chimney/flue, with no evidence the problem has been corrected.", cat:"ID"}
+]},
+{t:"Meter installation and pressure regulation", s:[
+  {n:"2.1", x:"Pressure regulator not installed at the primary meter, or the regulator installation is not suitable for the supply.", cat:"ID", note:"Advise the responsible person to contact the Gas Supplier (identified from customer bills). Where a 1st family gas e.g. LPG/Air is in use, there may be no requirement for a meter regulator — check with the Gas Supplier."},
+  {n:"2.2", x:"Incorrect gas pressure at the outlet of the primary meter installation, affecting the safe operation of any appliance (e.g. combustion and/or flame stability).", cat:"ID", note:"Notify the Gas Emergency Contact Centre."},
+  {n:"2.3", x:"LPG installation with high or low operating pressure affecting the safe function of a gas appliance, caused by a pressure regulator fault, vessel off-take capacity exceeded, or service pipework undersized/blocked.", cat:"ID", note:"Inform the Gas Supplier."},
+  {n:"2.4", x:"Medium or higher pressure fed regulator relief valve and/or vent pipe.", cat:null, subs:[
+    {label:"Discharging continually while gas is being used by the consumer", cat:"ID", note:"Notify the Gas Emergency Contact Centre."},
+    {label:"Blocked, on an NG installation of capacity not exceeding 6 m³/h, or on an LPG installation of any capacity", cat:"ID", note:"Notify the Gas Emergency Contact Centre. Always attempt to clear any blockage first, otherwise notify the Gas Supplier."},
+    {label:"Discharging in an unsafe location", cat:"ID", note:"Notify the Gas Emergency Contact Centre."},
+    {label:"Terminating in an unsafe location but not discharging", cat:"AR", note:"Advise the responsible person to contact the Gas Supplier."}
+  ]},
+  {n:"2.5", x:"Meter and/or regulator showing significant signs of damage, e.g. corrosive atmosphere, mechanical damage, or contact with electrical equipment.", cat:"AR", note:"Primary meters/regulators: advise the responsible person to contact the Gas Supplier (identified from customer bills). Secondary meters: inform the responsible person."},
+  {n:"2.6", x:"Pre-payment primary or Smart meter operating in pre-payment mode, supplying a secondary meter or separate individual premises within the building.", cat:"AR", note:"Contact the Gas Supplier or responsible person to have the pre-payment meter changed to a credit meter."},
+  {n:"2.7", x:"LPG regulator located within a building and fitted with a limited capacity relief device not piped directly to a safe position outside the building.", cat:"AR", note:"Safe position means away from sources of ignition and points of re-entry."},
+  {n:"2.8", x:"Pathway for gas to enter the property from the meter box, e.g. installation pipework entering without a sleeve or an unsealed sleeve, or a damaged box creating a pathway for gas.", cat:"AR", note:"Where practical, seal any unsealed sleeve or repair/seal the damaged box; otherwise advise the gas user/responsible person. Where a pathway exists for gas to enter the property and this cannot be achieved, ensure the Gas Supplier is informed."},
+  {n:"2.9", x:"Medium pressure (or higher) fed meter installation located within a domestic premise.", cat:"AR", note:"In all cases inform the relevant Gas Transporter, or Gas Supplier, as appropriate, who will send a competent person to site to undertake further investigation."},
+  {n:"2.10", x:"Installation pipework and/or equipotential bonding cable entering the property from within a meter box via a rear exit meter box spigot route, where the gas service/service pipework is medium pressure fed.", cat:"AR", note:"For further guidance see Gas Safe Register Technical Bulletin 004."}
+]},
+{t:"Pipework", s:[
+  {n:"3.1", x:"Pipework with an open end, connected to a gas supply.", cat:"ID", note:"Seal all open ends with an appropriate gas fitting."},
+  {n:"3.2", x:"Pipework and/or fittings of inappropriate material for the purpose, e.g. plastic water pipe or hose pipe.", cat:"ID", note:"This poses a very high risk of a serious incident occurring."},
+  {n:"3.3", x:"Emergency situation (e.g. gas escaping), where there is restricted access, or there is not a handle fitted to the ECV.", cat:"ID", note:"Turn off all appliances and notify the Gas Emergency Contact Centre (LPG: notify the Gas Supplier)."},
+  {n:"3.4", x:"Undersized pipework proved to be affecting the safe operation of any appliance, e.g. incomplete combustion.", cat:"ID"},
+  {n:"3.5", x:"Non-emergency situation, where there is restricted access, or there is not a handle fitted to the ECV.", cat:"AR", noLabel:true, note:"Notify the responsible person that access to, and a means to operate, the ECV is required by law. Where there is no handle, notify the Gas Emergency Contact Centre."},
+  {n:"3.6", x:"No AECV at the point of entry to the property where one is required, and there is no adequate access to the ECV.", cat:"AR", note:"Notify the responsible person that an AECV is required, and in its absence that access to the ECV is required by law."},
+  {n:"3.7", x:"“Let-by” of the ECV without a smell of gas.", cat:"AR", note:"Notify the Gas Emergency Contact Centre (LPG: notify the Gas Supplier). Make safe as described in the IGEM/UP/1 series of procedures."},
+  {n:"3.8", x:"“Let-by” of the AECV without a smell of gas.", cat:"AR", note:"Maintain or replace the AECV."},
+  {n:"3.9", x:"Let-by of an MIV (test valve) on a medium pressure fed meter installation which forms part of a tightness test.", cat:"AR", noLabel:true, note:"Inform the Gas Supplier."},
+  {n:"3.10", x:"Pipework suitable for gas used in an inappropriate location and/or situation (installation pipework, or service/service pipework).", cat:"AR", note:"E.g. PE pipework installed within a building, or exposed above ground level without suitable protection. For exposed service/service pipework, inform the relevant Gas Transporter contact centre: pressures exceeding 75 mbar — classify At Risk, turn off where permission is given, inform the Emergency Service Provider or LPG supplier; low pressure fed installation (up to 75 mbar) — At Risk, but turning off will NOT remove the risk and a “DANGER DO NOT USE” label must NOT be used."},
+  {n:"3.11", x:"Pipework showing significant signs of damage (corrosion, mechanical damage, inadequate support), or where the position or lack of support makes damage and/or accidental release highly foreseeable.", cat:"AR", note:"Downstream installation pipework, and LPG upstream “service pipework” where an upstream isolation valve is accessible to the engineer: inform the responsible person. Pipework should be supported to the appropriate standard. Natural Gas upstream “service pipe”: turning off will NOT remove the risk and a “DANGER DO NOT USE” label should NOT be attached — contact the Gas Emergency Contact Centre. LPG upstream “service pipework” with no accessible upstream isolation valve: turning off will NOT remove the risk and a label is NOT to be attached — contact the Gas Supplier."},
+  {n:"3.12", x:"LPG hose insecure, or showing signs of wear, distress or damage, e.g. chafing, cuts, splits.", cat:"AR", note:"Where insecure, secure the LPG hose using suitable clips at both ends."},
+  {n:"3.13", x:"Gas pipework located within a cavity wall or void, but not within a purpose-designed duct in accordance with appropriate standards.", cat:"AR", note:"Does not include un-sleeved pipework passing directly across a cavity by the shortest possible route (see also situation 3.11)."},
+  {n:"3.14", x:"Automatic isolation valve (AIV) fitted in supply to appliances without at least one of: an automatic downstream integrity system check, every appliance having an automatic flame safeguard, or an effective written “safe system of work” procedure for reinstating the gas supply.", cat:"AR", note:"At least one of the methods has to be available to prevent un-ignited gas being passed through the appliance."},
+  {n:"3.15", x:"PE service pipework (LPG) operating above 75 mbar without OPSO protection.", cat:"AR", note:"Inform the Gas Supplier. (Low pressure pipework operates up to 75 mbar.)"},
+  {n:"3.16", x:"Commercial unprotected buried metallic LPG service pipework overdue replacement, or domestic unprotected buried metallic LPG service pipework overdue replacement and classed “special risk”.", cat:"AR", note:"Unprotected means not protected by plastic coating or cathodic protection. Overdue replacement means the date for replacement under the LPG metallic pipework replacement programme has passed — confirm with the LPG supplier (see HSE Guidance Note INDG428 and the Liquid Gas UK special-risk questionnaire)."},
+  {n:"3.18", x:"Service pipework (LPG) at the point of entry to the premises is fitted without an ECV.", cat:"AR", note:"Single customer: if possible and with the gas customer's permission, turn off at the tank isolation valve. Centralised gas storage: inform the Gas Supplier (LPG) and obtain advice."},
+  {n:"3.19", x:"Equipotential earth bonding, where required, not installed or inadequate (electrical issue — see also Section 3.3.2 of this Procedure).", cat:null, note:"Leave a bonding notice informing the responsible person that equipotential bonding work should be checked/carried out by an electrically competent person. See Gas Safe Register Technical Bulletin 102."}
+]},
+{t:"Air supply (ventilation)", s:[
+  {n:"4.1", x:"Open-flued or flueless appliance in a room or internal space requiring purpose-provided permanent combustion air supply, where the supply is less than required.", cat:"AR", note:"For existing installations, 90% or more of the ventilator requirement is considered acceptable provided the appliance is otherwise operating safely and correctly. Ventilation provided via a redundant chimney/flue is not regarded as purpose-provided ventilation."},
+  {n:"4.2", x:"Open-flued appliance installed in a compartment requiring purpose-provided permanent high- and low-level air supply, where the air supply is at one level only, or is less than required.", cat:"AR", note:"For existing installations, 90% or more of both high and low ventilator requirements is considered acceptable provided the appliance is otherwise operating safely and correctly."},
+  {n:"4.3", x:"Air supply ventilators for an open-flued or flueless appliance which incorporate gauzes or fly screens, or are closable.", cat:"AR", note:"Pest control mesh found on purpose-provided ventilation in catering establishments or leisure accommodation vehicles may not be a risk if clean and compliant."},
+  {n:"4.4", x:"Flueless cookers installed in a bed/sitting room of volume less than 20 m³, irrespective of ventilation provision.", cat:"AR"},
+  {n:"4.5", x:"Flueless appliances (other than cookers) installed in a room of inadequate volume, irrespective of ventilation provision.", cat:"AR", note:"Refer to relevant Standards and the appliance manufacturer's instructions for particular room volume requirements."},
+  {n:"4.6", x:"Leisure accommodation vehicles and/or static caravan/residential park homes with the air space beneath enclosed, with no purpose-provided ventilation (unventilated skirt).", cat:"AR", note:"Ventilation of the under-floor void is needed to disperse any leakage of gas."},
+  {n:"4.7", x:"Incorrectly configured mechanical ventilation systems, e.g. mechanical extract ventilation with natural draught inlet provision. (Does not apply to commercial catering — see category 15.)", cat:"AR"},
+  {n:"4.8", x:"Any mechanical ventilation system for the purpose of providing combustion ventilation that is not interlocked to the appliance gas supply. (Does not apply to commercial catering — see category 15.)", cat:"AR", note:"Refer to relevant Standards and the appliance manufacturer's instructions."},
+  {n:"4.9", x:"Installation pipework located within a duct or void requiring purpose-provided ventilation, where none is provided.", cat:"AR"},
+  {n:"4.10", x:"Meter installation in non-domestic premises requiring purpose-provided ventilation, where none is provided.", cat:"AR", note:"May be met where the meter is located in a habitable area meeting the ventilation requirements of the relevant Building Regulations. If the meter is in any form of enclosure in that area, the enclosure must itself be ventilated to the appropriate standard. See also situation 4.10a."},
+  {n:"4.10a", x:"Meter room/enclosure containing multiple meter installations requiring purpose-provided ventilation, where none is provided, e.g. meter banks in flats.", cat:"AR", noLabel:true, note:"Inform the gas user/responsible person for the property. Due to the wider risks posed by multiple meter installations, emphasise on the warning notice the importance of notifying the building owner and the Gas Supplier. Meter room/enclosure ventilation requirements are detailed in IGEM/G/5."},
+  {n:"4.11", x:"LPG service pipework located within a duct or void requiring purpose-provided ventilation, where none is provided.", cat:"AR", noLabel:true, note:"Inform the Gas Supplier."}
+]},
+{t:"Chimney/flues (open-flues)", s:[
+  {n:"5.1", x:"Clearances around an open-flued appliance do not comply with the manufacturer's minimum requirements.", cat:null, subs:[
+    {label:"Appliance showing signs of distress", cat:"ID"},
+    {label:"Appliance not showing signs of distress", cat:"AR"}
+  ], note:"Where the appliance is otherwise operating safely and manufacturer's instructions are not available to specify minimum clearances, a clearance of at least 5 mm all around is typically adequate in domestic situations."},
+  {n:"5.2", x:"Appliance down-draught diverter is found to be completely enclosed or missing.", cat:"AR"},
+  {n:"5.3", x:"Incomplete or damaged chimney/flue, or inadequate fixings and/or sealing, but where combustion products do not enter the building.", cat:"AR", note:"Examples include a missing chimney/flue terminal, inadequate support, a missing gas fire closure plate, or a porous chimney/flue external to the building."},
+  {n:"5.4", x:"Two or more appliances connected to one chimney/flue, where: one appliance has no flame supervision device fitted; the appliances are in separate rooms ventilated from different sides of the building; or the chimney/flue is not designed for the purpose.", cat:"AR"},
+  {n:"5.5", x:"Natural draught, wall-adjacent, or wall-faced termination.", cat:"AR", note:"Not acceptable for ANY natural draught open-flued appliance installation."},
+  {n:"5.6", x:"Manual damper in place and not secured in the open position (domestic appliances).", cat:"AR"},
+  {n:"5.7", x:"Automatic chimney/flue damper not interlocked to the appliance gas supply.", cat:"AR"},
+  {n:"5.8", x:"Existing open chimney/flue system installation terminating in a prohibited zone.", cat:"AR"},
+  {n:"5.9", x:"Existing open chimney/flue system installation with one or more defects likely to affect the safe and effective performance of the chimney/flue system.", cat:"AR", note:"Examples: inadequate vertical rise to first bend, inadequately supported, 90° bends or horizontal runs, non-compliant termination positions, incorrect chimney/flue material (e.g. exposed liner), inadequately sized pipe, unsuitable terminal fitted. The engineer shall assess whether the deficiency(ies) are serious enough to warrant the installation being classified as At Risk."},
+  {n:"5.10", x:"Mechanically assisted flue/chimney system not interlocked to the appliance gas supply.", cat:"AR", note:"See also situation 15 — Commercial catering."},
+  {n:"5.11", x:"Fan dilution systems (plant/boiler room at the fan dilution discharge) with CO₂ concentrations above 1%, or CO concentrations in excess of 50 ppm.", cat:"AR"}
+]},
+{t:"Chimney/flues (room-sealed)", s:[
+  {n:"6.1", x:"Chimney/flue terminating into an internal space, e.g. a conservatory.", cat:"ID"},
+  {n:"6.2", x:"Leakage of products of combustion from a room-sealed chimney system, e.g. evidence of leakage from the chimney/flue system, appliance, or condensate air break.", cat:"ID", note:"Where the affected property is one of a number of similar properties in a block or complex, include the approximate number of properties affected in the report summary. Also classify as ID any signs of distress to material enclosing a concealed chimney/flue system with no evidence of subsequent corrective remedial work."},
+  {n:"6.3", x:"Chimney/flue terminating into a semi-enclosed area, e.g. a covered passageway or ginnel.", cat:null, subs:[
+    {label:"Assessment per Technical Bulletin 007 finds combustion products ARE entering the building", cat:"ID"},
+    {label:"Assessment per Technical Bulletin 007 finds there IS a risk that combustion products may enter the building", cat:"AR"}
+  ], note:"Chimney/flue termination positions in semi-concealed locations are considered an elevated level of risk — see Gas Safe Register Technical Bulletin 007 for how to classify terminations in covered passageways or ginnels."},
+  {n:"6.4", x:"Incorrect use of a “flue gas management kit” to extend a fan-assisted room-sealed chimney/flue duct outlet to outside, where the air intake is enclosed within the building.", cat:"AR", note:"E.g. where a conservatory has enclosed the original chimney/flue terminal position."},
+  {n:"6.5", x:"No means of examining a room-sealed concealed chimney/flue system in accordance with industry guidance to confirm its effectiveness, e.g. the lack of appropriate inspection hatches.", cat:"AR", note:"Risk assess room-sealed boilers served by a concealed chimney/flue system without an appropriate means of examination, to ensure no Immediately Dangerous situation exists — see Gas Safe Register Technical Bulletin 008."},
+  {n:"6.6", x:"Room-sealed chimney/flue system which is damaged, insecure, inadequately supported and/or using incorrect jointing methods to such an extent that it may become unsafe and/or a breach of integrity is likely.", cat:"AR", note:"Includes inadequate clipping, missing clips or screws, or sagging, allowing movement of the chimney/flue."},
+  {n:"6.x", x:"Room-sealed (balanced flue) terminal position/clearance that does not comply with the manufacturer's instructions or BS 5440-1 — for example a terminal found too close to an openable window.", cat:null, extra:true, subs:[
+    {label:"Appliance showing signs of distress", cat:"ID"},
+    {label:"Appliance not showing signs of distress", cat:"AR"}
+  ], note:"Table 1 has no numbered entry for room-sealed terminal clearances specifically — this applies the same logic Table 1 uses for open-flue clearances (situation 5.1) by engineering judgement, as the Procedure itself directs (Section 5: “this same process forms the basic approach to any unlisted situation”). The compliant distance itself must come from the appliance manufacturer's fitting instructions or BS 5440-1's terminal position table — that table is not reproduced in IGEM/G/11 and is not built into this tool. Decide compliance first, then use this result for the categorisation only."}
+]},
+{t:"Appliances (general)", s:[
+  {n:"7.1", x:"Appliance which should be flued, but is not flued.", cat:"ID"},
+  {n:"7.2", x:"Breach of a room-sealed appliance's integrity caused by missing or damaged seals.", cat:null, subs:[
+    {label:"Flue gas analysis sample point cap missing/damaged (regardless of evidence of leakage of products of combustion)", cat:"ID"},
+    {label:"Air inlet sample point cap missing/damaged (no evidence of leakage)", cat:"AR"},
+    {label:"Grommets forming part of the combustion circuit missing/damaged (no evidence of leakage)", cat:"AR"}
+  ], note:"Evidence of distress, leakage of condensate or products of combustion, or CO alarm activation, in any of these situations, shall be treated as ID. Where there is no such evidence, the situation is not RIDDOR reportable."},
+  {n:"7.3", x:"Appliance not suitable for use with the gas supplied.", cat:"ID"},
+  {n:"7.4", x:"Appliance gas controls and safety devices that affect the safe operation of an appliance are inoperative, failing to danger, or disabled.", cat:"ID", note:"Examples: flame supervision devices (FSDs), regulators, spillage monitoring devices (e.g. TTBs, ASDs), air pressure switches, high limit thermostats."},
+  {n:"7.5", x:"Flueless or non-room-sealed appliance in a room containing a bath or shower.", cat:"ID", note:"Includes cookers etc., installed in a room containing a bath or shower."},
+  {n:"7.6", x:"Failure to achieve satisfactory combustion readings using an electronic portable combustion gas analyser.", cat:null, subs:[
+    {label:"Flueless appliance", cat:"ID"},
+    {label:"Flued appliance", cat:"AR"}
+  ], note:"Combustion readings may include CO, CO₂, and/or CO/CO₂ ratios — see the appliance manufacturer's instructions or BS 7967. Where CO₂ readings are unsatisfactory but are not adversely affecting the CO reading, contact the manufacturer for advice."},
+  {n:"7.7", x:"Flueless or flued appliance with visual signs of incomplete combustion at the main burner and/or within the heat exchanger.", cat:null, subs:[
+    {label:"Flueless appliance", cat:"ID"},
+    {label:"Flued appliance, with evidence of spillage/leakage", cat:"ID"},
+    {label:"Flued appliance, no evidence of spillage/leakage", cat:"AR"}
+  ]},
+  {n:"7.8", x:"Flueless, or non-room-sealed, space heating or water heating appliance over 14 kW heat input (gross), or under 14 kW heat input (gross) without a built-in atmosphere sensing device (ASD), installed in a bedroom or bed-sitting room.", cat:"AR"},
+  {n:"7.9", x:"Use of an appliance indoors that is designed for outdoor use only, e.g. BBQs and patio heaters.", cat:"AR", note:"Use of outdoor-only appliances indoors has resulted in numerous incidents including fatalities. Where permission is obtained, remove the appliance to outside."},
+  {n:"7.10", x:"Evidence of heat damage to an appliance or adjacent combustible material.", cat:"AR", note:"Functional checks may be required to determine whether the heat damage is due to the appliance, its manner of installation, or misuse."},
+  {n:"7.11", x:"Flexible gas connection to a flued domestic appliance.", cat:"AR", note:"Does not apply to gas-fired tumble dryers installed to BS 7624."},
+  {n:"7.12", x:"Appliance found to be insecure and/or not stable so that it is potentially unsafe.", cat:"AR", note:"A stable free-standing cooking appliance using a flexible connection without a stability device secured to the fabric of the building (e.g. stability bracket or chain) would NOT be classified AR."},
+  {n:"7.13", x:"Appliance connected to a sealed heating system with no effective pressure relief.", cat:"AR"},
+  {n:"7.14", x:"LPG appliance with automatic ignition device or a pilot light, installed in a room below ground level, unless open to ground level on at least one side.", cat:"AR", note:"It is acceptable to install such appliances in rooms which are basements with respect to one side of the building, but open to ground level on the opposite side."}
+]},
+{t:"Water heaters", s:[
+  {n:"8.1", x:"Flueless or open-flued instantaneous water heating appliance without a built-in atmosphere-sensing device (ASD).", cat:"AR"},
+  {n:"8.2", x:"Flueless instantaneous water heating appliance installed in a room or internal space of inadequate volume.", cat:"AR"},
+  {n:"8.3", x:"Flueless water heating appliance supplying hot water outlet(s) not in the same room or space as the appliance.", cat:"AR"},
+  {n:"8.4", x:"Flueless water heating appliance without a 5-minute warning label.", cat:"AR"}
+]},
+{t:"Space heaters (gas fires, DFEs, convector heaters)", s:[
+  {n:"9.1", x:"Builder's opening inadequately sealed, where combustion products do not enter the building.", cat:"AR", note:"There should not be any gaps within the builder's opening other than the fireplace opening and the chimney/flue itself."},
+  {n:"9.2", x:"Space heater fitted to a “letterbox” opening, or with inadequate catchment space, where combustion products do not enter the building.", cat:"AR"},
+  {n:"9.3", x:"No closure plate fitted (where required), or inadequately sealed, where combustion products do not enter the building.", cat:"AR"},
+  {n:"9.4", x:"Space heater fitted over combustible flooring with heat damage evident.", cat:"AR", note:"See also situation 7.10."},
+  {n:"9.5", x:"Combustible material located within the builder's opening and showing signs of heat damage or scorching.", cat:"AR"},
+  {n:"9.6", x:"Flueless space heater installed in a room or internal space where the air vent is incorrectly positioned.", cat:"AR", note:"Refer to the manufacturer's installation instructions and BS 5871-4. See also Gas Safe Register Technical Bulletin 088."}
+]},
+{t:"Open-flued combined gas fire back boiler / circulator units", s:[
+  {n:"10.1", x:"Builder's opening that is not sealed around the chimney/flue liner, cables, water and/or gas pipework.", cat:"AR", note:"Seal all unsealed openings. The At Risk category does not apply where the chimney/flue liner and/or chimney annulus alone cannot practically be sealed and it is otherwise safe and operating satisfactorily — no further action is necessary. See Gas Safe Register Technical Bulletin 009."}
+]},
+{t:"Warm air heaters", s:[
+  {n:"11.1", x:"Unsealed plenum or ducting in an appliance compartment, affecting the safe operation of the appliance.", cat:"ID", note:"Where an unsealed plenum is encountered which does NOT affect the safe operation of the appliance, classify the installation as AR instead."},
+  {n:"11.2", x:"Open-flued warm air heater with fan-assisted warm air circulation installed in a compartment without a positive return air connection.", cat:"AR", note:"It may be possible to fit a return air duct, otherwise consult the manufacturer — with older appliances this may not be possible, in which case advise the gas user/responsible person to replace the appliance."},
+  {n:"11.3", x:"Open-flued warm air heater with fan-assisted warm air circulation having an inadequate provision for a return air path.", cat:"AR"}
+]},
+{t:"LPG bulk storage vessels", s:[
+  {n:"12.1", x:"Vessel located within a building.", cat:"ID", note:"Inform the gas user/responsible person and inform the Gas Supplier. Record on appropriate job documentation."},
+  {n:"12.2", x:"Vessel without a pressure relief valve.", cat:"ID", note:"Inform the gas user/responsible person and inform the Gas Supplier."},
+  {n:"12.3", x:"Vessel installation without an appropriate regulator.", cat:"ID", note:"Inform the gas user/responsible person and inform the Gas Supplier."},
+  {n:"12.4", x:"Bulk storage vessel(s) installation without required UPSO and OPSO protection.", cat:"AR", note:"Inform the Gas Supplier."},
+  {n:"12.5", x:"Vessel with a liquefied gas level greater than 95%.", cat:"AR", note:"Contact the Gas Supplier for advice on the action to take."},
+  {n:"12.6", x:"Vessel too close to a fixed ignition source.", cat:"AR", noLabel:true, note:"Further guidance in Liquid Gas UK CoP 1 Parts 1, 2 and 4."},
+  {n:"12.7", x:"Vessel too close to a known un-trapped drain, and the drain cover is not sealed.", cat:"AR", note:"Contact, or advise the gas user/responsible person to contact, the Gas Supplier."},
+  {n:"12.8", x:"Vessel without a stable base.", cat:"AR", note:"Contact, or advise the gas user/responsible person to contact, the Gas Supplier."},
+  {n:"12.9", x:"Large quantities of combustible materials too close to an above-ground vessel(s).", cat:"AR", noLabel:true, note:"Contact, or advise the gas user/responsible person to contact, the Gas Supplier."},
+  {n:"12.10", x:"Vessel susceptible to vehicle collision, not appropriately protected from vehicle impact (e.g. bollards, kerbstone).", cat:"AR"},
+  {n:"12.11", x:"Vessel valves and/or controls which are accessible by the general public.", cat:"AR", noLabel:true, note:"Contact, or advise the gas user/responsible person to contact, the Gas Supplier."},
+  {n:"12.12", x:"Vessel surrounded by excessive vegetation creating a restriction on ventilation and a combustion hazard.", cat:"AR", noLabel:true, note:"Contact, or advise the gas user/responsible person to contact, the Gas Supplier."},
+  {n:"12.13", x:"Vessel too close to a building that is not acting as a fire wall.", cat:"AR", noLabel:true, note:"Fire walls should be imperforate and of 60 minutes fire construction (Liquid Gas UK CoP 1 Parts 1 and 2). Advise the gas user/responsible person to contact the Gas Supplier."},
+  {n:"12.14", x:"Above-ground vessel positioned too close to overhead electrical power lines or cables.", cat:"AR", noLabel:true, note:"Under 1.0 kV: vessel(s) should be sited at least 1.5 m from a plane drawn vertically downwards from the lines/cables. 1.0 kV or greater: increase to 10 m. Advise the gas user/responsible person to contact the Gas Supplier."},
+  {n:"12.15", x:"Underground vessel(s) in a roadway or vehicular access.", cat:"AR", noLabel:true}
+]},
+{t:"LPG cylinders and LPG cartridges", s:[
+  {n:"13.1", x:"Vapour off-take cylinder with no regulator fitted.", cat:"ID"},
+  {n:"13.2", x:"LPG cylinder/cartridge(s) stored in a basement.", cat:"AR", note:"Advise the gas user/responsible person to move the cylinder/cartridge(s). Inform the gas (cylinder) supplier/filler if they refuse."},
+  {n:"13.3", x:"LPG cylinder/cartridge(s) stored in other inappropriate locations.", cat:"AR", note:"Refer to Liquid Gas UK CoP 7 for correct storage advice."},
+  {n:"13.4", x:"LPG cylinder/cartridge(s) stored or used inappropriately.", cat:"AR", note:"Refer to Liquid Gas UK CoP 7, IGEM/G/6, BS 5482 and BS EN ISO 10239 as appropriate. Turning off may not remove the risk, in which case a “DANGER DO NOT USE” label is NOT to be used."},
+  {n:"13.5", x:"Four or more cylinders connected to an automatic change-over device without OPSO protection.", cat:"AR"},
+  {n:"13.6", x:"LPG cylinder on a boat in a location that is not vapour-tight to the craft interior, is accessible from inside the craft interior, does not provide adequate drainage to vent LPG overboard, or has inadequate ventilation direct from outside the vessel.", cat:"AR", note:"See BS EN ISO 10239 and/or PD 54823."},
+  {n:"13.7", x:"Cylinder(s) not stable.", cat:"AR"},
+  {n:"13.8", x:"Cylinder regulator fitted at a height below that of the cylinder outlet valve.", cat:"AR"},
+  {n:"13.9", x:"Existing single-stage LPG regulator without OPSO protection, known or suspected to be 10 years old or greater, or showing significant environmental degradation.", cat:"AR", note:"OPSO regulators are recommended for all LPG installations where available — see Liquid Gas UK CGS 39."}
+]},
+{t:"Gas pressure raising equipment", s:[
+  {n:"14.1", x:"Low-pressure protection not fitted, by-passed, or inoperable.", cat:"ID"},
+  {n:"14.2", x:"Where required, back pressure protection device not fitted, or if fitted not functioning.", cat:"ID"},
+  {n:"14.3", x:"Equipment in an inappropriate or inadequately ventilated location, or incorrectly installed.", cat:"AR"}
+]},
+{t:"Commercial catering", s:[
+  {n:"15.1", x:"Existing kitchen installation containing gas-fired appliance(s) with safety concerns around fixed ventilation, mechanical ventilation (no interlock / manual override / no make-up air), mechanical extraction (same issues), or atmosphere readings showing excessive CO₂ or other products of combustion (complete or incomplete) — also consider air quality: very hot working environment, high condensation, staff complaints.", cat:null, note:"Following a risk assessment as set out in the “Risk Assessment Protocol” for gas-fired catering appliances outlined in IGEM/UP/19, apply the relevant category and actions (ID, AR, or as defined by IGEM/UP/19). It may be possible, with permission of the responsible person, to carry out remedial work to reduce risk levels, e.g. improving ventilation, servicing filters/fans, or reducing cooking load."},
+  {n:"15.2", x:"Appliance with an enclosed burner without a flame supervision device (FSD).", cat:"AR", note:"Applies to catering appliances with closed burners that were not originally fitted with an FSD. For appliances originally fitted with FSDs, see situation 7.4."}
+]}
+];
+
+// ---------- helpers ----------
+function el(tag, attrs, kids){
+  var e=document.createElement(tag);
+  if(attrs) Object.keys(attrs).forEach(function(k){
+    if(k==='text') e.textContent=attrs[k];
+    else if(k==='html') e.innerHTML=attrs[k];
+    else if(k==='on') Object.keys(attrs.on).forEach(function(ev){ e.addEventListener(ev, attrs.on[ev]); });
+    else e.setAttribute(k, attrs[k]);
+  });
+  (kids||[]).forEach(function(c){ if(c) e.appendChild(typeof c==='string'?document.createTextNode(c):c); });
+  return e;
+}
+function head(n, title, hint){
+  return [el('div',{class:'step',text:n}), el('h2',{text:title}), hint?el('p',{class:'hint',text:hint}):null];
+}
+function primary(text, fn){ return el('button',{class:'primary',type:'button',on:{click:fn}},[text]); }
+function badgeFor(sit){
+  if(sit.cat==='ID') return el('span',{class:'badge id',text:'ID'});
+  if(sit.cat==='AR') return el('span',{class:'badge ar',text:'AR'});
+  if(sit.subs) return el('span',{class:'badge mix',text:'ID / AR'});
+  return el('span',{class:'badge mix',text:'See notes'});
+}
+var stage=document.getElementById('stage');
+function fill(nodes){ stage.textContent=''; nodes.forEach(function(n){ if(n) stage.appendChild(n); }); }
+
+// ---------- nav ----------
+var trail=['home'];
+var ctx={};
+function go(step, data){ ctx=data||ctx; trail.push(step); render(); window.scrollTo(0,0); }
+function back(){ if(trail.length>1){ trail.pop(); render(); window.scrollTo(0,0); } }
+
+var SCREENS={
+  home:function(){
+    var search=el('input',{type:'search',placeholder:'Search situations, e.g. “flue”, “ventilation”, “cylinder”',id:'searchBox'});
+    var results=el('div',{class:'opts',id:'searchResults'});
+    function runSearch(q){
+      results.textContent='';
+      q=q.trim().toLowerCase();
+      if(q.length<2) return;
+      var hits=[];
+      CATS.forEach(function(cat,ci){
+        cat.s.forEach(function(sit){
+          var hay=(sit.n+' '+sit.x+' '+(sit.note||'')+' '+(sit.subs||[]).map(function(s){return s.label;}).join(' ')).toLowerCase();
+          if(hay.indexOf(q)!==-1) hits.push({cat:cat,ci:ci,sit:sit});
+        });
+      });
+      if(hits.length===0){ results.appendChild(el('p',{class:'hint',text:'No matches. Try a shorter word, or browse by category below.'})); return; }
+      hits.slice(0,30).forEach(function(h){
+        results.appendChild(el('button',{class:'opt',type:'button',on:{click:function(){ openSituation(h.ci,h.sit); }}},[
+          el('span',{class:'lbl'},[h.sit.n+'  '+h.cat.t, el('small',{text:h.sit.x})]),
+          badgeFor(h.sit)
+        ]));
+      });
+    }
+    search.addEventListener('input',function(){ runSearch(search.value); });
+    var grid=el('div',{class:'catgrid'});
+    CATS.forEach(function(cat,ci){
+      grid.appendChild(el('button',{class:'catbtn',type:'button',on:{click:function(){ go('cat',{ci:ci}); }}},[
+        el('span',{class:'n',text:(ci+1)}), el('span',{text:cat.t})
+      ]));
+    });
+    fill(head('Start','Find an unsafe situation','Search, or browse Table 1 by category.').concat([
+      search, results,
+      el('div',{class:'step',text:'Or browse by category'}),
+      grid
+    ]));
+  },
+  cat:function(){
+    var cat=CATS[ctx.ci];
+    var list=el('div',{class:'opts'});
+    cat.s.forEach(function(sit){
+      list.appendChild(el('button',{class:'opt',type:'button',on:{click:function(){ openSituation(ctx.ci,sit); }}},[
+        el('span',{class:'lbl'},[sit.n, el('small',{text:sit.x})]),
+        badgeFor(sit)
+      ]));
+    });
+    fill(head((ctx.ci+1)+' of 15', cat.t).concat([list]));
+  },
+  subs:function(){
+    var sit=ctx.sit;
+    var list=el('div',{class:'opts'});
+    sit.subs.forEach(function(sub,i){
+      list.appendChild(el('button',{class:'opt',type:'button',on:{click:function(){ showResult(sit, sub); }}},[
+        el('span',{class:'lbl',text:sub.label}),
+        badgeFor(sub)
+      ]));
+    });
+    fill(head('Situation '+sit.n, 'Which applies here?', sit.x).concat([list]));
+  },
+  result:function(){
+    var sit=ctx.sit, sub=ctx.sub, cat=sub?sub.cat:sit.cat;
+    var nodes=[el('div',{class:'step',text:'Result'})];
+    if(cat===null){
+      // Special cases with no single ID/AR outcome (e.g. electrical bonding, catering risk-assessment protocol)
+      var box2=el('div',{class:'result',style:'background:var(--tint);border-color:var(--accent)'},[
+        el('div',{class:'tag',style:'color:var(--accent)',text:'See notes'})
+      ]);
+      box2.appendChild(el('p',{class:'sitetext',text:sit.n+'  '+sit.x}));
+      nodes.push(box2);
+      if(sit.note){ nodes.push(el('div',{class:'notesbox'},[el('b',{text:'Notes'}), el('p',{text:sit.note})])); }
+      nodes.push(primary('Start a new lookup',function(){ trail=['home']; render(); }));
+      fill(nodes); return;
+    }
+    var full= cat==='ID' ? 'Immediately Dangerous' : 'At Risk';
+    var box=el('div',{class:'result '+cat.toLowerCase()},[
+      el('div',{class:'tag',text:cat}),
+      el('div',{class:'full',text:full})
+    ]);
+    box.appendChild(el('p',{class:'sitetext',text:sit.n+'  '+(sub?sub.label:sit.x)}));
+    nodes.push(box);
+    if(sit.noLabel || (sub&&sub.noLabel)){
+      nodes.push(el('div',{class:'notesbox',style:'background:var(--id-tint)'},[
+        el('b',{text:'Important'}),
+        el('p',{text:'Turning off will NOT remove the risk here. Do NOT attach a “DANGER DO NOT USE” label — refer the matter to the responsible person/organisation shown in the notes below.'})
+      ]));
+    }
+    if(sub && sub.note){ nodes.push(el('div',{class:'notesbox'},[el('b',{text:'Notes'}), el('p',{text:sub.note})])); }
+    if(sit.note){ nodes.push(el('div',{class:'notesbox'},[el('b',{text:sub&&sub.note?'Also':'Notes'}), el('p',{text:sit.note})])); }
+    nodes.push(el('div',{class:'actions'},[
+      el('div',{class:'label',text:'Standard actions (Section 6 of IGEM/G/11)'}),
+      el('p',{text: cat==='ID'
+        ? 'Explain to the gas user/responsible person that the appliance/installation is Immediately Dangerous, why, and that it must not be used. With permission, disconnect and seal the gas supply; attach a “DANGER DO NOT USE” label and issue a signed warning notice.'
+        : (sit.noLabel||(sub&&sub.noLabel)
+            ? 'Explain to the gas user/responsible person that the installation is At Risk and why turning it off will not reduce the risk. Issue a signed warning notice naming who to contact for further investigation — do not attach a “DANGER DO NOT USE” label.'
+            : 'Explain to the gas user/responsible person that the appliance/installation is At Risk, why, and that it could become dangerous at any time. With permission, turn off the gas supply, attach a “DANGER DO NOT USE” label and issue a signed warning notice.')
+      })
+    ]));
+    nodes.push(primary('Start a new lookup',function(){ trail=['home']; render(); }));
+    fill(nodes);
+  }
+};
+function openSituation(ci, sit){
+  if(sit.subs){ go('subs',{ci:ci,sit:sit}); }
+  else { go('result',{ci:ci,sit:sit,sub:null}); }
+}
+function showResult(sit, sub){ go('result',{sit:sit,sub:sub}); }
+function render(){
+  var step=trail[trail.length-1];
+  SCREENS[step]();
+  document.getElementById('back').hidden=trail.length<2;
+}
+document.getElementById('back').addEventListener('click',back);
+render();
+if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+</script>
+</body>
+</html>

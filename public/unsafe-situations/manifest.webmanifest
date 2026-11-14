@@ -1,0 +1,29 @@
+{
+  "name": "Unsafe Situation Categoriser",
+  "short_name": "Unsafe Situations",
+  "description": "ID / AR categoriser for gas unsafe situations, built from IGEM/G/11 (GIUSP) for The Boiler Doctor.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f8",
+  "theme_color": "#1d4f91",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
