@@ -57,6 +57,8 @@ const staticPages = [
   "/advice-centre/whats-included-boiler-service/",
   "/advice-centre/boiler-fails-service-what-next/",
   "/advice-centre/boiler-service-vs-cp12/",
+  "/advice-centre/care-plan-vs-one-off-service/",
+  "/advice-centre/boiler-warranty-skipping-service/",
   "/service-areas/",
   "/book-online/",
   "/contact/",

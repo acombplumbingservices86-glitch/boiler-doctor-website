@@ -584,10 +584,10 @@
       "evidence": "Care Plan/cover interest = 425 calls (11.7%), plans from £12.99/month — a named Top-6 marketing priority",
       "priority": "High",
       "link_to_existing_page": "",
-      "status": "not_started",
-      "slug": null,
-      "published_path": null,
-      "drafted_date": null
+      "status": "drafted_pending_push",
+      "slug": "care-plan-vs-one-off-service",
+      "published_path": "/advice-centre/care-plan-vs-one-off-service/",
+      "drafted_date": "2026-11-17"
     },
     {
       "id": 33,
@@ -602,10 +602,10 @@
       "evidence": "Warranty is 12 months from invoice date; warranty-renewal timing is a stated year-round driver of service bookings",
       "priority": "High",
       "link_to_existing_page": "",
-      "status": "not_started",
-      "slug": null,
-      "published_path": null,
-      "drafted_date": null
+      "status": "drafted_pending_push",
+      "slug": "boiler-warranty-skipping-service",
+      "published_path": "/advice-centre/boiler-warranty-skipping-service/",
+      "drafted_date": "2026-11-17"
     },
     {
       "id": 34,
