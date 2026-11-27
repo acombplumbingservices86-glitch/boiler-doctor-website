@@ -8,7 +8,7 @@
       "skipped"
     ],
     "selection_rule": "Pick the next N rows with status == not_started, ordered by phase_num ascending, then priority (High before Med before Low), then id ascending. Skip any row with content_type == \"Internal Link Fix\" when selecting posts to draft — handle it as a one-off site-hygiene task instead, separately, if its status is still not_started.",
-    "last_updated": "2026-11-25"
+    "last_updated": "2026-11-27"
   },
   "rows": [
     {
@@ -620,10 +620,10 @@
       "evidence": "Landlord segment (109 calls) flagged as low price-sensitivity — legal-risk content converts without discounting",
       "priority": "High",
       "link_to_existing_page": "",
-      "status": "not_started",
-      "slug": null,
-      "published_path": null,
-      "drafted_date": null
+      "status": "drafted_pending_push",
+      "slug": "landlord-gas-safety-check-penalties",
+      "published_path": "/advice-centre/landlord-gas-safety-check-penalties/",
+      "drafted_date": "2026-11-27"
     },
     {
       "id": 35,
@@ -638,10 +638,10 @@
       "evidence": "Spring (Mar-May) is peak service season, \"get boiler summer-ready\" positioning; June is quietest month (280 calls)",
       "priority": "High",
       "link_to_existing_page": "",
-      "status": "not_started",
-      "slug": null,
-      "published_path": null,
-      "drafted_date": null
+      "status": "drafted_pending_push",
+      "slug": "best-time-to-book-boiler-service",
+      "published_path": "/advice-centre/best-time-to-book-boiler-service/",
+      "drafted_date": "2026-11-27"
     },
     {
       "id": 36,

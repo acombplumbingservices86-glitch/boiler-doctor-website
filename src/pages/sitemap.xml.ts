@@ -60,6 +60,8 @@ const staticPages = [
   "/advice-centre/care-plan-vs-one-off-service/",
   "/advice-centre/boiler-warranty-skipping-service/",
   "/advice-centre/boiler-installation-day-walkthrough/",
+  "/advice-centre/landlord-gas-safety-check-penalties/",
+  "/advice-centre/best-time-to-book-boiler-service/",
   "/service-areas/",
   "/book-online/",
   "/contact/",
