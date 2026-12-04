@@ -37,6 +37,7 @@ const staticPages = [
   "/advice-centre/no-heating-no-hot-water/",
   "/advice-centre/boiler-stopped-no-warning/",
   "/advice-centre/boiler-leaking-water/",
+  "/advice-centre/smart-heating-controls/",
   "/advice-centre/thermostat-keeps-going-offline/",
   "/advice-centre/same-day-boiler-repair-york/",
   "/advice-centre/boiler-leak-turn-off-water/",

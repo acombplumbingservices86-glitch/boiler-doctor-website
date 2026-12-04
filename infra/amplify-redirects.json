@@ -55,6 +55,16 @@
     "target": "/advice-centre/signs-you-need-power-flush/"
   },
   {
+    "source": "/blog/what-are-smart-heating-controls",
+    "status": "301",
+    "target": "/advice-centre/smart-heating-controls/"
+  },
+  {
+    "source": "/blog/what-are-smart-heating-controls/",
+    "status": "301",
+    "target": "/advice-centre/smart-heating-controls/"
+  },
+  {
     "source": "/blogs",
     "status": "301",
     "target": "/advice-centre/"

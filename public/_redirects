@@ -19,6 +19,15 @@
 /blog/importance-regular-boiler-maintenance-longevity-and-performance  /advice-centre/do-i-need-annual-service/  301
 /blog/signs-your-boiler-needs-repair-what-york-homeowners-should-look  /boiler-repairs-breakdowns/  301
 /blog/understanding-power-flushing-what-it-and-why-your-central-heating-system-needs-it  /advice-centre/signs-you-need-power-flush/  301
+# Never had a redirect rule at all (missed in the original migration inventory,
+# unlike the other /blog/* rows above) — found 4 Dec 2026 while chasing Steve's
+# report that "the smart heating controls blog post won't load": the content
+# existed as a commissioned topic but was never built on the new site, so this
+# was a hard dead link with nothing to redirect to. Fixed by writing the actual
+# article (new /advice-centre/smart-heating-controls/ post) and redirecting the
+# old blog URL to it, matching the pattern of every other /blog/* row here.
+/blog/what-are-smart-heating-controls  /advice-centre/smart-heating-controls/  301
+/blog/what-are-smart-heating-controls/  /advice-centre/smart-heating-controls/  301
 /blogs  /advice-centre/  301
 /boiler-installation-acomb-plumber  /new-boiler-installation-acomb/  301
 /boiler-installation-york  /new-boiler-installation-york/  301

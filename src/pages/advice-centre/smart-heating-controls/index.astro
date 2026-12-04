@@ -1,0 +1,36 @@
+---
+import ArticleLayout from "../../../layouts/ArticleLayout.astro";
+import { siteConfig } from "../../../data/siteConfig";
+
+const title = "What Are Smart Heating Controls, and Are They Actually Worth It? | The Boiler Doctor, York";
+const description = "Smart thermostats and heating controls explained in plain English — what they actually do, what they cost to run vs save, and whether they're worth fitting in a York home.";
+---
+<ArticleLayout title={title} description={description} dateUpdated="December 2026">
+  <h1>What Are Smart Heating Controls, and Are They Actually Worth It?</h1>
+  <p>Controls and thermostat questions make up one of the biggest categories of calls we get — more than radiators, more than pressure problems. Most of those calls fall into two camps: someone whose existing thermostat has started playing up, or someone who's heard about "smart heating" and wants to know what it actually does before they spend money on it. This one's for the second group.</p>
+
+  <h2>What a smart heating control actually is</h2>
+  <p>Strip away the marketing and a smart thermostat does one job: it decides when your boiler fires, and it lets you change that decision from your phone instead of walking over to a wall-mounted dial. Ours is <strong>{siteConfig.thermostatBrand}</strong> — it replaces your existing room thermostat and timer, talks to your home WiFi, and gives you a schedule plus manual override from anywhere. Turn the heating up on the drive home, turn it off when you realise you left it on, check if it's actually on before you ring anyone.</p>
+  <p>If that sounds like more than you want, there's a simpler option. We also fit <strong>{siteConfig.standardControlsBrand}</strong> controls as standard — proper time and temperature control with a remote stat, no app, no WiFi to fall over. Not "smart" in the phone-app sense, but reliable, and for a lot of households that's the better fit.</p>
+
+  <h2>Do they actually save money, or is that just the sales pitch?</h2>
+  <p>The honest answer is: it depends on what you're doing now. If your heating currently runs on one fixed schedule regardless of whether anyone's home, a smart thermostat can genuinely cut waste — you stop heating an empty house, and you stop forgetting to turn it down when the weather turns mild. If you're already fairly disciplined about adjusting a normal thermostat, the saving is smaller, and the real benefit is convenience rather than pounds off the bill.</p>
+  <p>Where we see it make the biggest difference is zone control — heating the bedrooms differently from the living areas, or the parts of the house people actually use differently from the parts they don't. That's less about the app and more about how the system's wired and zoned, which is a proper install job, not a DIY swap.</p>
+
+  <h2>Why it's worth getting it fitted rather than doing it yourself</h2>
+  <p>Most smart thermostats are sold as a DIY job, and plenty of people do fit them themselves without trouble. Where it goes wrong is wiring compatibility — older heating systems, particular boiler brands, or anything already zoned don't always match the simple two-wire setup shown in the box's instructions. We've been called out more than once to a thermostat that's been fitted, doesn't work right, and has to be partly undone before it can be set up properly. A correct install the first time, matched to your actual system rather than a generic diagram, is the whole value of having someone qualified do it.</p>
+
+  <h2>What we'd ask before recommending one</h2>
+  <ul>
+    <li><strong>What's your current setup?</strong> — a basic on/off timer, a single thermostat, or something already zoned changes which control actually suits the house.</li>
+    <li><strong>Do you actually want an app?</strong> — some people want full control from their phone; others just want it to work and would rather never open an app. Both are reasonable, and we fit for both.</li>
+    <li><strong>Is your WiFi reliable where the thermostat sits?</strong> — a smart thermostat is only as good as the signal reaching it. We can usually tell quickly whether that's going to be a problem.</li>
+    <li><strong>Is the boiler itself in good shape?</strong> — a smart control won't fix a boiler that's already struggling. Worth knowing which one you're actually solving.</li>
+  </ul>
+
+  <h2>If you've already got one and it's playing up</h2>
+  <p>This page is about whether to get smart heating controls fitted in the first place. If you've already got one and it keeps dropping its connection, that's almost always a WiFi issue rather than anything wrong with the boiler — we've written about <a href="/advice-centre/thermostat-keeps-going-offline/">what causes it and how to fix it yourself first</a> before anyone needs to come out.</p>
+
+  <h2>Get in touch</h2>
+  <p>Tell us what you've currently got — timer, basic thermostat, nothing at all — and whether an app matters to you, and we'll tell you honestly whether a smart control's worth it for your house or whether something simpler does the same job for less. We cover <a href="/controls-smart-thermostats/">smart thermostat and heating controls installation</a> across York and the surrounding villages. Call <a href={siteConfig.phoneHref}>{siteConfig.phoneDisplay}</a> or WhatsApp <a href={`https://wa.me/${siteConfig.whatsappNumberIntl}`}>{siteConfig.whatsappDisplay}</a>.</p>
+</ArticleLayout>
