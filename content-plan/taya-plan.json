@@ -656,10 +656,10 @@
       "evidence": "Direct driver into the 875-call annual service category; high-intent \"am I due\" query with clear booking CTA",
       "priority": "High",
       "link_to_existing_page": "",
-      "status": "not_started",
-      "slug": null,
-      "published_path": null,
-      "drafted_date": null
+      "status": "drafted_pending_push",
+      "slug": "when-was-my-boiler-last-serviced",
+      "published_path": "/advice-centre/when-was-my-boiler-last-serviced/",
+      "drafted_date": "2026-12-11"
     },
     {
       "id": 37,
@@ -674,10 +674,10 @@
       "evidence": "Real phrase \"everyone else is fully booked\" — directly addresses a documented friction point",
       "priority": "High",
       "link_to_existing_page": "",
-      "status": "not_started",
-      "slug": null,
-      "published_path": null,
-      "drafted_date": null
+      "status": "drafted_pending_push",
+      "slug": "how-far-ahead-book-boiler-service",
+      "published_path": "/advice-centre/how-far-ahead-book-boiler-service/",
+      "drafted_date": "2026-12-11"
     },
     {
       "id": 38,
