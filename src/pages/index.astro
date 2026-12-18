@@ -29,8 +29,33 @@ const realReviews = [
     service: "New boiler",
   },
 ];
+// Festive homepage dressing (snow + banner) runs from now until this date,
+// then switches itself off on its own — no need to remember to come back
+// and remove it. Steve asked for "a couple of weeks" over Christmas 2026;
+// this covers through New Year and reverts the first weekday back (2 Jan 2027).
+// To run it again next year, just bump this date.
+const festiveEndsIso = "2027-01-02T00:00:00";
 ---
 <BaseLayout title={title} description={description}>
+  <script is:inline define:vars={{ festiveEndsIso }}>
+    // Runs immediately, before paint, so there's no flash of festive content
+    // that then disappears. Pure client-side date check — no rebuild needed
+    // when the season ends.
+    if (Date.now() < new Date(festiveEndsIso).getTime()) {
+      document.documentElement.classList.add("is-festive");
+    }
+  </script>
+
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <div class="festive-banner">
+    <div class="container festive-banner__inner">
+      <span aria-hidden="true">❄️</span>
+      Happy Christmas from Steve, Kyle and the team — we're taking bookings right through the holidays.
+      <span aria-hidden="true">❄️</span>
+    </div>
+  </div>
+
   <!-- Hero -->
   <section class="section hero hero--video">
     <div class="hero__media" aria-hidden="true">
@@ -58,6 +83,10 @@ const realReviews = [
         <a href="/book-online/" class="btn btn--primary">Book Online</a>
         <a href={siteConfig.phoneHref} class="btn btn--secondary">Call {siteConfig.phoneDisplay}</a>
       </div>
+      <p class="hero__tom-note">
+        Out of hours, Tom — our AI phone assistant — picks up so your call doesn't just sit on
+        voicemail. <a href="/advice-centre/out-of-hours-boiler-emergencies/">Here's exactly what he does →</a>
+      </p>
     </div>
   </section>
 
@@ -195,7 +224,179 @@ const realReviews = [
     heading="Boiler playing up? Get it sorted today."
     subheading="Call, WhatsApp, or book online in two minutes."
   />
+
+  <!-- Message Steve directly — floating launcher + modal, posts to the same
+       GHL webhook as the main contact form, tagged separately so it's easy
+       to spot in the pipeline. -->
+  <button type="button" class="message-steve-launcher" id="messageSteveLauncher">
+    <span aria-hidden="true">✉️</span> Message Steve
+  </button>
+
+  <div class="plan-modal-backdrop" id="messageSteveBackdrop" hidden>
+    <div class="plan-modal" role="dialog" aria-modal="true" aria-labelledby="messageSteveTitle">
+      <button type="button" class="plan-modal__close" id="messageSteveClose" aria-label="Close">&times;</button>
+      <h2 id="messageSteveTitle">Message Steve directly</h2>
+      <p class="plan-modal__question">Got a quick question, or just want to check availability? Drop a message here and it comes straight to Steve.</p>
+      <form id="messageSteveForm" class="message-steve-form">
+        <label>
+          <span>Name</span>
+          <input type="text" name="name" required autocomplete="name" />
+        </label>
+        <label>
+          <span>Phone or email</span>
+          <input type="text" name="contact" required autocomplete="tel email" placeholder="So Steve can reply" />
+        </label>
+        <label>
+          <span>Message</span>
+          <textarea name="message" rows="3" required></textarea>
+        </label>
+        <button type="submit" class="btn btn--primary btn--block message-steve-form__submit">Send message</button>
+        <p class="message-steve-form__status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
 </BaseLayout>
+
+<script define:vars={{ webhookUrl: siteConfig.leadWebhookUrl, phoneDisplay: siteConfig.phoneDisplay, emailDisplay: siteConfig.emailDisplay }}>
+  (function () {
+    const launcher = document.getElementById("messageSteveLauncher");
+    const backdrop = document.getElementById("messageSteveBackdrop");
+    const closeBtn = document.getElementById("messageSteveClose");
+    const form = document.getElementById("messageSteveForm");
+    if (!launcher || !backdrop || !closeBtn || !form) return;
+    const status = form.querySelector(".message-steve-form__status");
+    const submitBtn = form.querySelector(".message-steve-form__submit");
+    let lastFocused = null;
+
+    function openModal() {
+      lastFocused = document.activeElement;
+      backdrop.hidden = false;
+      closeBtn.focus();
+      document.addEventListener("keydown", onKeydown);
+    }
+    function closeModal() {
+      backdrop.hidden = true;
+      document.removeEventListener("keydown", onKeydown);
+      if (lastFocused) lastFocused.focus();
+    }
+    function onKeydown(e) {
+      if (e.key === "Escape") closeModal();
+    }
+
+    launcher.addEventListener("click", openModal);
+    closeBtn.addEventListener("click", closeModal);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const payload = {
+        formType: "homepage-popup",
+        sourcePage: "/",
+        submittedAt: new Date().toISOString(),
+        answers: {
+          name: fd.get("name"),
+          contact: fd.get("contact"),
+          message: fd.get("message"),
+        },
+      };
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending…";
+      status.textContent = "";
+      status.classList.remove("is-error");
+      try {
+        if (!webhookUrl) throw new Error("No webhook configured");
+        const res = await fetch(webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error("Webhook responded with " + res.status);
+        if (window.trackLead) window.trackLead("form");
+        form.reset();
+        form.hidden = true;
+        status.hidden = false;
+        status.textContent = "Thanks — that's sent through to Steve. We usually reply the same day.";
+      } catch (err) {
+        console.warn("Message Steve webhook failed:", err);
+        status.classList.add("is-error");
+        status.textContent = `Sorry, that didn't send. Please call ${phoneDisplay} or email ${emailDisplay} instead.`;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Send message";
+      }
+    });
+  })();
+</script>
+
+<script>
+  // Gentle, performance-conscious snow effect for the homepage's festive
+  // window (see festiveEndsIso above, and the is-festive class it sets).
+  // Skips entirely for reduced-motion and outside the festive window.
+  (function () {
+    if (!document.documentElement.classList.contains("is-festive")) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const canvas = document.getElementById("snow-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    let width, height, flakes, rafId;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    function makeFlakes() {
+      const count = Math.round(Math.min(width, 1400) / 22); // sparse, not a blizzard
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 1 + Math.random() * 2.2,
+        speed: 0.4 + Math.random() * 0.9,
+        drift: Math.random() * Math.PI * 2,
+        driftSpeed: 0.004 + Math.random() * 0.01,
+      }));
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      flakes.forEach((f) => {
+        f.y += f.speed;
+        f.drift += f.driftSpeed;
+        f.x += Math.sin(f.drift) * 0.4;
+        if (f.y > height + 4) {
+          f.y = -4;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width + 4) f.x = -4;
+        if (f.x < -4) f.x = width + 4;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      rafId = requestAnimationFrame(draw);
+    }
+
+    resize();
+    makeFlakes();
+    draw();
+
+    window.addEventListener("resize", () => {
+      resize();
+      makeFlakes();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+      } else {
+        draw();
+      }
+    });
+  })();
+</script>
 
 <style>
   .hero--video {
@@ -281,4 +482,140 @@ const realReviews = [
     font-size: 3rem;
     font-weight: 800;
   }
+
+  /* --- Tom (out-of-hours AI) note under the hero CTAs --- */
+  .hero__tom-note {
+    margin: 1rem 0 0;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 42ch;
+  }
+  .hero__tom-note a { color: #fff; text-decoration: underline; }
+
+  /* --- Festive dressing: hidden by default, shown only while the browser's
+     clock is inside the festive window (see the is:inline script above) --- */
+  .festive-banner,
+  .snow-canvas {
+    display: none;
+  }
+  :global(html.is-festive) .festive-banner {
+    display: block;
+  }
+  :global(html.is-festive) .snow-canvas {
+    display: block;
+  }
+  .festive-banner {
+    background: linear-gradient(90deg, var(--color-navy-800), var(--color-navy-700));
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .festive-banner__inner {
+    padding: 0.55rem 1.25rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  .snow-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  /* --- Message Steve: floating launcher + shared modal styling --- */
+  .message-steve-launcher {
+    position: fixed;
+    right: 1.25rem;
+    bottom: calc(var(--sticky-bar-height) + 1rem);
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    background: var(--color-navy-900);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 0.7em 1.1em;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.92rem;
+    box-shadow: var(--shadow-sticky);
+    cursor: pointer;
+  }
+  .message-steve-launcher:hover { background: var(--color-navy-800); }
+  @media (min-width: 900px) {
+    .message-steve-launcher { bottom: 1.5rem; }
+  }
+  /* Modal shell — same pattern as the Boiler Care Plans modal; Astro scopes
+     styles per-file, so it's redeclared here rather than shared. */
+  .plan-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 31, 58, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 100;
+  }
+  .plan-modal-backdrop[hidden] { display: none; }
+  .plan-modal {
+    position: relative;
+    background: #fff;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    max-width: 30rem;
+    width: 100%;
+    padding: 2rem 1.75rem 1.75rem;
+  }
+  .plan-modal h2 { margin: 0 0 0.75rem; font-size: 1.3rem; color: var(--color-navy-900); }
+  .plan-modal__question { font-weight: 600; color: var(--color-navy-800); margin: 0 0 1.25rem; }
+  .plan-modal__close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.9rem;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--color-grey-600);
+    cursor: pointer;
+    padding: 0.25rem;
+  }
+  .plan-modal__close:hover { color: var(--color-navy-900); }
+
+  .message-steve-form { display: grid; gap: 1rem; margin-top: 0.25rem; }
+  .message-steve-form label { display: grid; gap: 0.35rem; font-size: 0.85rem; font-weight: 600; color: var(--color-grey-600); }
+  .message-steve-form input,
+  .message-steve-form textarea {
+    font: inherit;
+    font-size: 1rem;
+    padding: 0.75em 0.9em;
+    border: 2px solid var(--color-grey-100);
+    border-radius: var(--radius-sm);
+    background: var(--color-off-white);
+    color: var(--color-grey-900);
+  }
+  .message-steve-form textarea { resize: vertical; }
+  .message-steve-form input:focus,
+  .message-steve-form textarea:focus {
+    outline: none;
+    border-color: var(--color-orange-400);
+    background: var(--color-white);
+  }
+  .message-steve-form__status {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-success);
+  }
+  .message-steve-form__status:empty { display: none; }
+  .message-steve-form__status.is-error { color: var(--color-orange-600); }
 </style>
