@@ -64,6 +64,8 @@ const staticPages = [
   "/advice-centre/best-time-to-book-boiler-service/",
   "/advice-centre/when-was-my-boiler-last-serviced/",
   "/advice-centre/how-far-ahead-book-boiler-service/",
+  "/advice-centre/gas-safety-certificate-renewal-lapse/",
+  "/advice-centre/engineer-to-service-my-boiler-brand/",
   "/service-areas/",
   "/book-online/",
   "/contact/",

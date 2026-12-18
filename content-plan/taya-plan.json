@@ -692,10 +692,10 @@
       "evidence": "Landlord/CP12 segment (109 calls), low price sensitivity — low-competition, high-value content",
       "priority": "High",
       "link_to_existing_page": "",
-      "status": "not_started",
-      "slug": null,
-      "published_path": null,
-      "drafted_date": null
+      "status": "drafted_pending_push",
+      "slug": "gas-safety-certificate-renewal-lapse",
+      "published_path": "/advice-centre/gas-safety-certificate-renewal-lapse/",
+      "drafted_date": "2026-12-18"
     },
     {
       "id": 39,
@@ -710,10 +710,10 @@
       "evidence": "Brand+\"service\"+location is a common long-tail query; manufacturer warranty confusion is a known objection",
       "priority": "Med",
       "link_to_existing_page": "",
-      "status": "not_started",
-      "slug": null,
-      "published_path": null,
-      "drafted_date": null
+      "status": "drafted_pending_push",
+      "slug": "engineer-to-service-my-boiler-brand",
+      "published_path": "/advice-centre/engineer-to-service-my-boiler-brand/",
+      "drafted_date": "2026-12-18"
     },
     {
       "id": 40,

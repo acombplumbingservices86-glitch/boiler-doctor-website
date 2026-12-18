@@ -1,0 +1,32 @@
+---
+import ArticleLayout from "../../../layouts/ArticleLayout.astro";
+import { siteConfig } from "../../../data/siteConfig";
+
+const title = "Which Engineer Can Service My Worcester Bosch, Vaillant or Ideal Boiler? | The Boiler Doctor, York";
+const description = "Whether your boiler's brand decides which engineer can service it, what actually protects your warranty, and who can work on it in York.";
+---
+<ArticleLayout title={title} description={description} dateUpdated="December 2026">
+  <h1>Which Engineer Can Service My Worcester Bosch (or Vaillant, or Ideal) Boiler in York?</h1>
+  <p>People assume a specific brand of boiler needs a specific brand of engineer, the way a car dealership sometimes insists on its own garage for warranty work. Boilers don't really work like that, and the actual answer is simpler than most people expect.</p>
+
+  <h2>Servicing isn't brand-locked</h2>
+  <p>A Gas Safe registered engineer is qualified to service any make of domestic gas boiler they're registered for, whether that's Worcester Bosch, Vaillant, Ideal, Baxi or anything else. Gas Safe registration is about competence with gas appliances generally, not a licence tied to one manufacturer. So no, you don't need to track down "a Vaillant engineer" specifically to get yours serviced properly, any more than you'd need a Ford-only mechanic to change your oil.</p>
+
+  <h2>Where brand actually matters</h2>
+  <p>It matters more for a new install than for servicing. We're an accredited Worcester Bosch and Ideal installer, which affects things like extended manufacturer warranties on a brand new boiler and faster access to official parts through those schemes. That's a different situation to an existing boiler that just needs its annual check, where the warranty was already set the day it was fitted and nothing about the servicing engineer changes those original terms. For servicing, what matters is the engineer knows that specific model well enough to check it properly, not whether they're part of a manufacturer's official network.</p>
+
+  <h2>Will it affect my warranty?</h2>
+  <p>This is the real worry behind the question, and it's a fair one. Most manufacturers want to see a dated, written service record from a Gas Safe registered engineer, usually naming the make and model and what was checked. They're not generally asking for their own branded engineer, just proof the boiler's been properly looked after. We've covered this in more depth in our piece on <a href="/advice-centre/boiler-warranty-skipping-service/">whether skipping a service invalidates your warranty</a>, but the short version is: keep the paperwork, use a Gas Safe registered engineer, and the brand on the front of the boiler doesn't usually come into it.</p>
+
+  <h2>What we actually service</h2>
+  <p>We service boilers across the brands we see most in York homes, beyond the ones we install new. Worcester Bosch and Ideal are what we fit day to day, so we know them inside out, and we're just as comfortable servicing a Vaillant, a Baxi or most other makes you'll find in a York property. If you're ever unsure, tell us the make and model when you book and we'll say plainly if it's something we're not confident on, rather than turn up and find out on the day. Our engineer Kyle sees a real mix of brands across a typical week, so it's rarely a boiler that's new to us.</p>
+
+  <h2>What to actually check before you book</h2>
+  <ul>
+    <li>That whoever you're booking is Gas Safe registered, and ideally that you can see their ID card. Our own number is {siteConfig.gasSafeNumber}, and any registered engineer should be happy to show theirs.</li>
+    <li>That you'll get a written record of the visit, not just a verbal "all fine" on the doorstep.</li>
+    <li>If your boiler's still within its manufacturer warranty period, that the engineer knows to fill in whatever the manufacturer needs to see, since the exact requirement varies slightly by brand.</li>
+  </ul>
+
+  <p>Tell us the make and model when you book your <a href="/boiler-servicing/">annual boiler service</a> and we'll confirm before the visit whether it's one we know well. Call <a href={siteConfig.phoneHref}>{siteConfig.phoneDisplay}</a> or WhatsApp <a href={`https://wa.me/${siteConfig.whatsappNumberIntl}`}>{siteConfig.whatsappDisplay}</a> to get a date in the diary.</p>
+</ArticleLayout>
